@@ -45,10 +45,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
  * Driver Station OpMode list, or add a @Disabled annotation to prevent this OpMode from being
  * added to the Driver Station.
  */
+ 
 @Autonomous(name="Odom tests", group="Linear OpMode")
 
 public class Testing_Odom extends LinearOpMode {
-
+    
+    private enum Mode{DONOTHING, MOVEXY, ROTATE, GOBACK}
 
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
@@ -56,6 +58,7 @@ public class Testing_Odom extends LinearOpMode {
     private DcMotor rightFrontDrive  = null;
     private DcMotor leftBackDrive  = null;
     private DcMotor rightBackDrive  = null;
+    Mode action = Mode.MOVEXY;
     
     // Pinpoint
     private GoBildaPinpointDriver odom;
@@ -66,6 +69,8 @@ public class Testing_Odom extends LinearOpMode {
     private double previousHeading = 0;
     private double initialX = 0;
     private double initialY = 0;
+    private double saveX = 0;
+    private double saveY = 0;
     private double initialHeading = 0;
     private double totalX = 0;
     private double totalY = 0;
@@ -89,12 +94,12 @@ public class Testing_Odom extends LinearOpMode {
     private static final double KP_MOVE = 0.004;
     private static final double KP_TURN = 0.015;
     private double movementPower = 0.3;
-    private static final double MAX_MOVE_POWER = 0.20;
+    private static final double MAX_MOVE_POWER = 0.35;
     private static final double MIN_MOVE_POWER = 0.10;
-    private static final double MAX_TURN_POWER = 0.35;
+    private static final double MAX_TURN_POWER = 0.20;
     private static final double MIN_TURN_POWER = 0.08;
     private static final double POSITION_TOLERANCE_MM = 10.0;
-    private static final double HEADING_TOLERANCE_DEG = 1.0;
+    private static final double HEADING_TOLERANCE_DEG = 5.0;
 
     private double angleError(double target, double current) {
         // Returns the shortest signed angle in [-180, 180).
@@ -130,11 +135,6 @@ public class Testing_Odom extends LinearOpMode {
         double headingError = angleError(moveToAngle, heading);
 
         // Stop only when both position and heading are within tolerance.
-        if (distance <= POSITION_TOLERANCE_MM && Math.abs(headingError) <= HEADING_TOLERANCE_DEG) {
-            stopDrive();
-            telemetry.addLine("Target reached");
-            return;
-        }
 
         double forwardMovement = 0.0;
         double straffMovement = 0.0;
@@ -166,32 +166,61 @@ public class Testing_Odom extends LinearOpMode {
 
         telemetry.addData("Movement vector", "forward %.2f, strafe %.2f, turn %.2f", forwardMovement, straffMovement, turnMovement);
         telemetry.addData("Target error", "X %.1f mm, Y %.1f mm, distance %.1f mm", errorX, errorY, distance);
+        telemetry.addLine("Heading error: " + headingError);
         //driveRobot(forwardMovement, -straffMovement, turnMovement);
+        /*
+        if (action == Mode.MOVEXY){
+            driveRobot(forwardMovement, straffMovement, 0);
+            if (distance <= POSITION_TOLERANCE_MM) {
+                action = Mode.ROTATE;
+                stopDrive();
+                return;
+        }
+        }
+        else if (action == Mode.ROTATE){
+            driveRobot(0, 0, turnMovement);
+            if (Math.abs(headingError) <= HEADING_TOLERANCE_DEG) {
+                action = Mode.GOBACK;
+                stopDrive();
+                telemetry.addLine("Target reached");
+                sleep(1000);
+                return;
+        }
         
-        if (partOneHappens){
-            driveRobot(forwardMovement, -straffMovement, 0);
-            if (distance <= POSITION_TOLERANCE_MM){
-                partOneHappens = false;
-                partTwoHappens = true;
-            }
-        }
-        else if(partTwoHappens){
-        driveRobot(0, 0, turnMovement);
-            if (Math.abs(headingError) <= HEADING_TOLERANCE_DEG){
-                partThreeHappens = true;
-                partTwoHappens = false;
-            }
-        }
-        else if (partThreeHappens){
+        } 
+        */
+        if (action == Mode.MOVEXY){
             driveRobot(forwardMovement, -straffMovement, turnMovement);
-            if ((Math.abs(headingError) <= HEADING_TOLERANCE_DEG) && (distance <= POSITION_TOLERANCE_MM)){
-                partThreeHappens = false;
+            if (distance <= POSITION_TOLERANCE_MM && Math.abs(headingError) <= HEADING_TOLERANCE_DEG) {
+                action = Mode.GOBACK;
+                stopDrive();
+                return;
+        }
+        }
+        else if (action == Mode.GOBACK){
+            driveRobot(forwardMovement, -straffMovement, turnMovement);
+            if (Math.abs(headingError) <= HEADING_TOLERANCE_DEG && distance <= POSITION_TOLERANCE_MM) {
+                    action = Mode.DONOTHING;
+                    stopDrive();
+                    telemetry.addLine("Target reached");
+                return;
+                
+        }
+        
+        }        /*
+        else if (action == Mode.ROTATE){
+            driveRobot(0, 0, turnMovement);
+            if (Math.abs(headingError) <= HEADING_TOLERANCE_DEG){
+                action = Mode.UPDATEXY;
+                driveRobot(0, 0, 0);
+                }
             }
+        else if (action == Mode.UPDATEXY){
+            odom.setPosition(new Pose2D(x,y,));
         }
-        else{
-            driveRobot(0, 0, 0);
+           */ 
         }
-    }
+        
 
     public void driveRobot(double axial, double lateral, double yaw) {
         // Mecanum mixing: forward, strafe-left, and turn.
@@ -297,11 +326,15 @@ public class Testing_Odom extends LinearOpMode {
             boolean rotationChanged = Math.abs(deltaHeading) > 0.1;
     
             // Drive to X:300 mm, Y:100 mm, turn:180 degrees.
-            if (partOneHappens || partTwoHappens){
-                moveUsingOdom(0, 0, 100);
+            if (action == Mode.MOVEXY || action == Mode.GOBACK){
+                moveUsingOdom(300, 100, 90);
             }
-            else if (partThreeHappens){
+            else if (action == Mode.DONOTHING){
                 moveUsingOdom(0, 0, 0);
+            }
+            else{
+                stopDrive();
+                //moveUsingOdom(0, 0, 0);
             }
 
             // Display position
