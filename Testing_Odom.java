@@ -190,7 +190,7 @@ public class Testing_Odom extends LinearOpMode {
         } 
         */
         if (action == Mode.MOVEXY){
-            driveRobot(forwardMovement, -straffMovement, turnMovement);
+            driveRobot(-forwardMovement, -straffMovement, turnMovement);
             if (distance <= POSITION_TOLERANCE_MM && Math.abs(headingError) <= HEADING_TOLERANCE_DEG) {
                 action = Mode.GOBACK;
                 stopDrive();
@@ -198,7 +198,7 @@ public class Testing_Odom extends LinearOpMode {
         }
         }
         else if (action == Mode.GOBACK){
-            driveRobot(forwardMovement, -straffMovement, turnMovement);
+            driveRobot(-forwardMovement, -straffMovement, turnMovement);
             if (Math.abs(headingError) <= HEADING_TOLERANCE_DEG && distance <= POSITION_TOLERANCE_MM) {
                     action = Mode.DONOTHING;
                     stopDrive();
