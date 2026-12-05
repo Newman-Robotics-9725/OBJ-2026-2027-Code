@@ -50,7 +50,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Testing_Odom extends LinearOpMode {
     
-    private enum Mode{DONOTHING, MOVEXY, ROTATE, GOBACK}
+    private enum Mode{DONOTHING, MOVEXY, STEPTWO, GOBACK}
 
     // Declare OpMode members.
     private ElapsedTime runtime = new ElapsedTime();
@@ -75,8 +75,8 @@ public class Testing_Odom extends LinearOpMode {
     private double totalX = 0;
     private double totalY = 0;
     private double totalHeading = 0;
-    private double xOdomOffset = -160.0;
-    private double yOdomOffset = -30.0;
+    private double xOdomOffset = -30.0;
+    private double yOdomOffset = -145.0;
     private boolean partOneHappens = true;
     private boolean partTwoHappens = false;
     private boolean partThreeHappens = false;
@@ -95,11 +95,11 @@ public class Testing_Odom extends LinearOpMode {
     private static final double KP_TURN = 0.015;
     private double movementPower = 0.3;
     private static final double MAX_MOVE_POWER = 0.35;
-    private static final double MIN_MOVE_POWER = 0.10;
+    private static final double MIN_MOVE_POWER = 0.08;
     private static final double MAX_TURN_POWER = 0.20;
-    private static final double MIN_TURN_POWER = 0.08;
-    private static final double POSITION_TOLERANCE_MM = 10.0;
-    private static final double HEADING_TOLERANCE_DEG = 5.0;
+    private static final double MIN_TURN_POWER = 0.06;
+    private static final double POSITION_TOLERANCE_MM = 3.0;
+    private static final double HEADING_TOLERANCE_DEG = 1.0;
 
     private double angleError(double target, double current) {
         // Returns the shortest signed angle in [-180, 180).
@@ -190,15 +190,23 @@ public class Testing_Odom extends LinearOpMode {
         } 
         */
         if (action == Mode.MOVEXY){
-            driveRobot(-forwardMovement, -straffMovement, turnMovement);
+            driveRobot(forwardMovement, straffMovement, turnMovement);
             if (distance <= POSITION_TOLERANCE_MM && Math.abs(headingError) <= HEADING_TOLERANCE_DEG) {
-                action = Mode.GOBACK;
+                action = Mode.STEPTWO;
                 stopDrive();
                 return;
         }
         }
+        if (action == Mode.STEPTWO){
+            driveRobot(forwardMovement, straffMovement, turnMovement);
+            if (distance <= POSITION_TOLERANCE_MM && Math.abs(headingError) <= HEADING_TOLERANCE_DEG) {
+                action = Mode.GOBACK;
+                stopDrive();
+                return;
+            }
+        }
         else if (action == Mode.GOBACK){
-            driveRobot(-forwardMovement, -straffMovement, turnMovement);
+            driveRobot(forwardMovement, straffMovement, turnMovement);
             if (Math.abs(headingError) <= HEADING_TOLERANCE_DEG && distance <= POSITION_TOLERANCE_MM) {
                     action = Mode.DONOTHING;
                     stopDrive();
@@ -264,7 +272,7 @@ public class Testing_Odom extends LinearOpMode {
         // FORWARD means:
         // X pod should increase when robot moves FORWARD
         // Y pod should increase when robot strafes LEFT
-        odom.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        odom.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
         // Reset position and calibrate IMU
         // Robot MUST be completely stationary here.
@@ -326,10 +334,13 @@ public class Testing_Odom extends LinearOpMode {
             boolean rotationChanged = Math.abs(deltaHeading) > 0.1;
     
             // Drive to X:300 mm, Y:100 mm, turn:180 degrees.
-            if (action == Mode.MOVEXY || action == Mode.GOBACK){
-                moveUsingOdom(300, 100, 90);
+            if (action == Mode.MOVEXY){
+                moveUsingOdom(1200, 600, 90);
             }
-            else if (action == Mode.DONOTHING){
+            else if (action == Mode.STEPTWO){
+                moveUsingOdom(600, 1200, 179);
+            }
+            else if (action == Mode.GOBACK){
                 moveUsingOdom(0, 0, 0);
             }
             else{
