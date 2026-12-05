@@ -8,15 +8,20 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import java.lang.Thread;
 
-@Teletop(name="LittleBotMainCode", group="LinearOpMode")
+@TeleOp(name="LittleBotMainCode", group="LinearOpMode")
 
 public class LittleBotMainCode extends LinearOpMode {
   private ElapsedTime runtime = new ElapsedTime();
-  private DCMotor FrontLeftDrive = null;
-  private DCMotor FrontRightDrive = null;
-  private DCMotor BackLeftDrive = null;
-  private DCMotor BackRightDrive = null;
+  private DcMotor FrontLeftDrive = null;
+  private DcMotor FrontRightDrive = null;
+  private DcMotor BackLeftDrive = null;
+  private DcMotor BackRightDrive = null;
 
+  double FrontLeftDrivePower = 0;
+  double FrontRightDrivePower = 0;
+  double BackLeftDrivePower = 0;
+  double BackRightDrivePower = 0;
+  
 public void ControllerDrive (double axial, double lateral, double yaw){
   double FrontLeftDrivePower  = axial + lateral + yaw;
   double FrontRightDrivePower = axial - lateral - yaw;
@@ -24,22 +29,22 @@ public void ControllerDrive (double axial, double lateral, double yaw){
   double BackRightDrivePower  = axial + lateral - yaw; 
   DrivePower(FrontLeftDrivePower, FrontRightDrivePower, BackLeftDrivePower, BackRightDrivePower);
 }
-public void DrivePower (FrontLeftDrivePower, FrontRightDrivePower, BackLeftDrivePower, BackRightDrivePower){
+public void DrivePower (double FrontLeftDrivePower, double FrontRightDrivePower, double BackLeftDrivePower, double BackRightDrivePower){
   FrontLeftDrive.setPower(FrontLeftDrivePower);
   FrontRightDrive.setPower(FrontRightDrivePower);
   BackLeftDrive.setPower(BackLeftDrivePower);
   BackRightDrive.setPower(BackRightDrivePower);
-]
+}
 
 @Override
 public void runOpMode() {
   telemetry.addData("Status", "Initialization");
   telemetry.update();
 
-  FrontLeftDrive = hardwareMap.get(DcMotor.class, "FLD"); //port
-  FrontRightDrive = hardwareMap.get(DcMotor.class, "FRD"); //port
-  BackLeftDrive = hardwareMap.get(DcMotor.class, "BLD"); //port
-  BackRightDrive = hardwareMap.get(DcMotor.class, "BRD"); //port
+  FrontLeftDrive = hardwareMap.get(DcMotor.class, "drivefl"); //port
+  FrontRightDrive = hardwareMap.get(DcMotor.class, "drivefr"); //port
+  BackLeftDrive = hardwareMap.get(DcMotor.class, "drivebl"); //port
+  BackRightDrive = hardwareMap.get(DcMotor.class, "drivebr"); //port
 
   FrontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
   FrontRightDrive.setDirection(DcMotor.Direction.FORWARD);
@@ -49,7 +54,10 @@ public void runOpMode() {
 waitForStart();
 runtime.reset();
 
-while (OpModeIsActive()){
+while (opModeIsActive()){
   ControllerDrive(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-  telemetry("FL="+FrontLeftDrivePower, "FR="+FrontRightDrivePower, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
+  telemetry.addData("FL="+FrontLeftDrivePower, "FR="+FrontRightDrivePower, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
   telemetry.update();
+}
+}
+}
