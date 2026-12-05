@@ -1,0 +1,55 @@
+package org.firstinspires.ftc.teamcode;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
+import java.lang.Thread;
+
+@Teletop(name="LittleBotMainCode", group="LinearOpMode")
+
+public class LittleBotMainCode extends LinearOpMode {
+  private ElapsedTime runtime = new ElapsedTime();
+  private DCMotor FrontLeftDrive = null;
+  private DCMotor FrontRightDrive = null;
+  private DCMotor BackLeftDrive = null;
+  private DCMotor BackRightDrive = null;
+
+public void ControllerDrive (double axial, double lateral, double yaw){
+  double FrontLeftDrivePower  = axial + lateral + yaw;
+  double FrontRightDrivePower = axial - lateral - yaw;
+  double BackLeftDrivePower   = axial - lateral + yaw;
+  double BackRightDrivePower  = axial + lateral - yaw; 
+  DrivePower(FrontLeftDrivePower, FrontRightDrivePower, BackLeftDrivePower, BackRightDrivePower);
+}
+public void DrivePower (FrontLeftDrivePower, FrontRightDrivePower, BackLeftDrivePower, BackRightDrivePower){
+  FrontLeftDrive.setPower(FrontLeftDrivePower);
+  FrontRightDrive.setPower(FrontRightDrivePower);
+  BackLeftDrive.setPower(BackLeftDrivePower);
+  BackRightDrive.setPower(BackRightDrivePower);
+]
+
+@Override
+public void runOpMode() {
+  telemetry.addData("Status", "Initialization");
+  telemetry.update();
+
+  FrontLeftDrive = hardwareMap.get(DcMotor.class, "FLD"); //port
+  FrontRightDrive = hardwareMap.get(DcMotor.class, "FRD"); //port
+  BackLeftDrive = hardwareMap.get(DcMotor.class, "BLD"); //port
+  BackRightDrive = hardwareMap.get(DcMotor.class, "BRD"); //port
+
+  FrontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+  FrontRightDrive.setDirection(DcMotor.Direction.FORWARD);
+  BackLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+  BackRightDrive.setDirection(DcMotor.Direction.REVERSE);
+
+waitForStart();
+runtime.reset();
+
+while (OpModeIsActive()){
+  ControllerDrive(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+  telemetry("FL="+FrontLeftDrivePower, "FR="+FrontRightDrivePower, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
+  telemetry.update();
