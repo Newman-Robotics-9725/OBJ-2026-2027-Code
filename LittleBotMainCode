@@ -12,51 +12,86 @@ import java.lang.Thread;
 
 public class LittleBotMainCode extends LinearOpMode {
   private ElapsedTime runtime = new ElapsedTime();
-  private DcMotor FrontLeftDrive = null;
-  private DcMotor FrontRightDrive = null;
-  private DcMotor BackLeftDrive = null;
-  private DcMotor BackRightDrive = null;
+  private DcMotor LeftDrive = null;
+  private DcMotor RightDrive = null;
+  private DcMotor IntakeMotor = null;
+  private DcMotor LauncherMotor = null;
+  private servo IntakeServoR = null;
+  private servo IntakeServoL = null;
+  //private DcMotor BackLeftDrive = null;
+  //private DcMotor BackRightDrive = null;
 
   double FrontLeftDrivePower = 0;
   double FrontRightDrivePower = 0;
   double BackLeftDrivePower = 0;
   double BackRightDrivePower = 0;
+  double maxPower = 0.52;
+  int IntakePower = 0;
   
 public void ControllerDrive (double axial, double lateral, double yaw){
-  double FrontLeftDrivePower  = axial + lateral + yaw;
-  double FrontRightDrivePower = axial - lateral - yaw;
-  double BackLeftDrivePower   = axial - lateral + yaw;
-  double BackRightDrivePower  = axial + lateral - yaw; 
-  DrivePower(FrontLeftDrivePower, FrontRightDrivePower, BackLeftDrivePower, BackRightDrivePower);
+  double LeftDrivePower  = axial + lateral + yaw;
+  double RightDrivePower = axial - lateral - yaw;
+  //double BackLeftDrivePower   = axial - lateral + yaw;
+  //double BackRightDrivePower  = axial + lateral - yaw; 
+  DrivePower(LeftDrivePower, RightDrivePower); //, BackLeftDrivePower, BackRightDrivePower);
 }
-public void DrivePower (double FrontLeftDrivePower, double FrontRightDrivePower, double BackLeftDrivePower, double BackRightDrivePower){
-  FrontLeftDrive.setPower(FrontLeftDrivePower);
-  FrontRightDrive.setPower(FrontRightDrivePower);
-  BackLeftDrive.setPower(BackLeftDrivePower);
-  BackRightDrive.setPower(BackRightDrivePower);
+public void DrivePower (double LeftDrivePower, double RightDrivePower){ //, double BackLeftDrivePower, double BackRightDrivePower){
+  LeftDrive.setPower(LeftDrivePower);
+  RightDrive.setPower(RightDrivePower);
+  //BackLeftDrive.setPower(BackLeftDrivePower);
+  //BackRightDrive.setPower(BackRightDrivePower);
 }
-
+public void Intake(boolean move, boolean direc){
+  if (move){
+    power = 1;
+  }
+  else{
+    power = 0;
+  }
+  if (direc){
+    direction = 1;
+  }
+  else{
+    direction = 0;
+  }
+  IntakeMotor.setpower(power + direction);
+  IntakeServoR.setpower(power + direction);
+  IntakeServoL.setpower(power + direction);
+}
+public void Launcher(double posPower, double negPower){
+  if (maxPower < posPower - negPower){
+    laucnherMotor.setpower(maxPower);
+  }
+  else{
+    launcherMotor.setpower(posPower - NegPower);
+  }
 @Override
 public void runOpMode() {
   telemetry.addData("Status", "Initialization");
   telemetry.update();
 
-  FrontLeftDrive = hardwareMap.get(DcMotor.class, "drivefl"); //port
-  FrontRightDrive = hardwareMap.get(DcMotor.class, "drivefr"); //port
-  BackLeftDrive = hardwareMap.get(DcMotor.class, "drivebl"); //port
-  BackRightDrive = hardwareMap.get(DcMotor.class, "drivebr"); //port
+  LeftDrive = hardwareMap.get(DcMotor.class, "drivefl"); //port
+  RightDrive = hardwareMap.get(DcMotor.class, "drivefr"); //port
+  IntakeMotor = hardwareMap.get(DcMotor.class, "IntakeM"); //port
+  IntakeServoR = hardwareMap.get(DcMotor.class, "IntakeSR"); //port
+  IntakeServoL = hardwareMap.get(DcMotor.class, "IntakeSL"); //port
+  LauncherMotor = hardwareMap.get(DcMotor.class, "LauncherM"); //port
+  //BackLeftDrive = hardwareMap.get(DcMotor.class, "drivebl"); //port
+  //BackRightDrive = hardwareMap.get(DcMotor.class, "drivebr"); //port
 
-  FrontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
-  FrontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-  BackLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-  BackRightDrive.setDirection(DcMotor.Direction.REVERSE);
+  LeftDrive.setDirection(DcMotor.Direction.FORWARD);
+  RightDrive.setDirection(DcMotor.Direction.FORWARD);
+  //BackLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+  //BackRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
 waitForStart();
 runtime.reset();
 
 while (opModeIsActive()){
   ControllerDrive(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-  telemetry.addData("FL="+FrontLeftDrivePower, "FR="+FrontRightDrivePower, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
+  Intake(gamepad1.left_bumper, gamepad1.right_bumper);
+  Launcher(gamepad2.right_trigger, gamepad2.left_trigger);
+  telemetry.addData("FL="+LeftDrivePower, "FR="+RightDrivePower); //, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
   telemetry.update();
 }
 }
