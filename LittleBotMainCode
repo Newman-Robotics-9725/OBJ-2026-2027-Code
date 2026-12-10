@@ -16,8 +16,8 @@ public class LittleBotMainCode extends LinearOpMode {
   private DcMotor RightDrive = null;
   private DcMotor IntakeMotor = null;
   private DcMotor LauncherMotor = null;
-  private servo IntakeServoR = null;
-  private servo IntakeServoL = null;
+  private CRServo IntakeServoR = null;
+  private CRServo IntakeServoL = null;
   //private DcMotor BackLeftDrive = null;
   //private DcMotor BackRightDrive = null;
 
@@ -27,6 +27,7 @@ public class LittleBotMainCode extends LinearOpMode {
   double BackRightDrivePower = 0;
   double maxPower = 0.52;
   int IntakePower = 0;
+  int IntakeDirection = 0;
   
 public void ControllerDrive (double axial, double lateral, double yaw){
   double LeftDrivePower  = axial + lateral + yaw;
@@ -41,40 +42,50 @@ public void DrivePower (double LeftDrivePower, double RightDrivePower){ //, doub
   //BackLeftDrive.setPower(BackLeftDrivePower);
   //BackRightDrive.setPower(BackRightDrivePower);
 }
-public void Intake(boolean move, boolean direc){
-  if (move){
-    power = 1;
+public void Intake(boolean movef, boolean moveb){
+  if (movef){
+    IntakePower = 1;
+  }
+  else if (moveb){
+    IntakePower = -1;
   }
   else{
-    power = 0;
+    IntakePower = 0;
   }
-  if (direc){
-    direction = 1;
+  /*if (moveb){
+    IntakeDirection = 1;
   }
   else{
-    direction = 0;
-  }
-  IntakeMotor.setpower(power + direction);
-  IntakeServoR.setpower(power + direction);
-  IntakeServoL.setpower(power + direction);
+    IntakeDirection = 0;
+  }*/
+  IntakeMotor.setPower(IntakePower);
+  IntakeServoR.setPower(IntakePower);
+  IntakeServoL.setPower(IntakePower);
+  /*
+  IntakeMotor.setPower(IntakePower + IntakeDirection);
+  IntakeServoR.setPower(IntakePower + IntakeDirection);
+  IntakeServoL.setPower(IntakePower + IntakeDirection);
+  */
 }
 public void Launcher(double posPower, double negPower){
   if (maxPower < posPower - negPower){
-    laucnherMotor.setpower(maxPower);
+    LauncherMotor.setPower(maxPower);
   }
   else{
-    launcherMotor.setpower(posPower - NegPower);
+    LauncherMotor.setPower(posPower - negPower);
   }
+}
+  
 @Override
-public void runOpMode() {
+public void runOpMode(){
   telemetry.addData("Status", "Initialization");
   telemetry.update();
 
   LeftDrive = hardwareMap.get(DcMotor.class, "drivefl"); //port
   RightDrive = hardwareMap.get(DcMotor.class, "drivefr"); //port
   IntakeMotor = hardwareMap.get(DcMotor.class, "IntakeM"); //port
-  IntakeServoR = hardwareMap.get(DcMotor.class, "IntakeSR"); //port
-  IntakeServoL = hardwareMap.get(DcMotor.class, "IntakeSL"); //port
+  IntakeServoR = hardwareMap.get(CRServo.class, "IntakeSR"); //port
+  IntakeServoL = hardwareMap.get(CRServo.class, "IntakeSL"); //port
   LauncherMotor = hardwareMap.get(DcMotor.class, "LauncherM"); //port
   //BackLeftDrive = hardwareMap.get(DcMotor.class, "drivebl"); //port
   //BackRightDrive = hardwareMap.get(DcMotor.class, "drivebr"); //port
@@ -91,7 +102,7 @@ while (opModeIsActive()){
   ControllerDrive(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
   Intake(gamepad1.left_bumper, gamepad1.right_bumper);
   Launcher(gamepad2.right_trigger, gamepad2.left_trigger);
-  telemetry.addData("FL="+LeftDrivePower, "FR="+RightDrivePower); //, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
+  //telemetry.addData("FL="+LeftDrivePower, "FR="+RightDrivePower); //, "BL="+BackLeftDrivePower, "BR="+BackRightDrivePower);
   telemetry.update();
 }
 }
